@@ -1,0 +1,115 @@
+.detail-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.1fr);
+  gap: clamp(18px, 3vw, 44px);
+  padding: clamp(18px, 2.45vw, 36px);
+  box-shadow: 0 4px 16px #00000010;
+}
+.model {
+  text-align: center;
+  border-right: 1px solid #eee;
+  padding-right: clamp(15px, 2.4vw, 32px);
+}
+.detail-image {
+  display: block;
+  width: min(100%, 330px);
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: #f0f2f4;
+  margin: 0 auto;
+}
+h1 {
+  font-size: clamp(1.1rem, 1.7vw, 1.5rem);
+  line-height: 1.25;
+  margin: 1.4rem 0 0.3rem;
+}
+.price {
+  font-size: 1.22rem;
+}
+.selection h2 {
+  margin: 0;
+  font-size: 1.17rem;
+}
+.help {
+  margin: 0.2rem 0 1rem;
+}
+.sizes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(6px, 1vw, 12px);
+  margin: 1.1rem 0 2.4rem;
+}
+.size {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(58px, 5.5vw, 76px);
+  border: 1px solid #ccd0d4;
+  background: white;
+  border-radius: 6px;
+  color: #111;
+  padding: 4px;
+}
+.size strong {
+  font-size: 1.15rem;
+}
+.size span,
+.size small {
+  font-size: 0.72rem;
+}
+.size:disabled {
+  background: #fafafa;
+  border-color: #ececec;
+  color: #a4a4a4;
+  opacity: 1;
+}
+.size.selected {
+  outline: 2px solid #171717;
+  outline-offset: -2px;
+}
+.stock-total {
+  border-left: 4px solid #000;
+  background: #f8f8f8;
+  padding: 0.8rem;
+  margin: 0 0 1.25rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.add-to-cart {
+  background: #24a747;
+  border-color: #24a747;
+  min-height: 48px;
+}
+.similar-link {
+  display: block;
+  margin: 12px auto 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: #38434d;
+  background: none;
+  border: 0;
+  font-size: 0.85rem;
+}
+@media (max-width: 700px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+  .model {
+    padding-right: 0;
+    border: 0;
+  }
+  .detail-image {
+    max-width: 235px;
+  }
+  .sizes {
+    margin-bottom: 1rem;
+  }
+}

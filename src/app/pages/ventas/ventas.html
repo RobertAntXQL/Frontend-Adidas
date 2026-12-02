@@ -1,0 +1,209 @@
+<div class="ventas-container">
+  <div class="ventas-header">
+    <a class="btn secondary small" routerLink="/productos">Seguir agregando productos</a>
+    <h1>Compra del cliente</h1>
+  </div>
+
+  @if (mensaje()) {
+    <div class="alert-ok" role="status">{{ mensaje() }}</div>
+  }
+  @if (error()) {
+    <div class="alert-error" role="alert">{{ error() }}</div>
+  }
+
+  <!-- Nueva venta -->
+  <div class="card-form">
+    <h3>Datos de la venta</h3>
+    <fieldset class="form-fields" [disabled]="guardando() || cargandoDatos()">
+      <div class="fila">
+        <div class="campo">
+          <label for="cliente">Cliente (opcional)</label>
+          <select id="cliente" class="control" [(ngModel)]="idCli">
+            <option value="">Sin cliente registrado</option>
+            @for (c of clientes(); track c.idCli) {
+              <option [value]="c.idCli">{{ c.nombre }}{{ c.dni ? ' - ' + c.dni : '' }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="almacen">Almacén</label>
+          <select id="almacen" class="control" [(ngModel)]="idAlma">
+            <option value="">Seleccione...</option>
+            @for (a of almacenes(); track a.idAlma) {
+              <option [value]="a.idAlma">{{ a.letraZona }} - {{ a.descripcion }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="pago">Forma de pago</label>
+          <select id="pago" class="control" [(ngModel)]="formaPago">
+            @for (f of formasPago; track f) {
+              <option [value]="f">{{ f }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="fila">
+        <div class="campo">
+          <label for="direccion">Dirección de entrega (opcional)</label>
+          <input
+            id="direccion"
+            type="text"
+            class="control"
+            [(ngModel)]="direccion"
+            maxlength="200"
+          />
+        </div>
+        <div class="campo">
+          <label for="distrito">Distrito (opcional)</label>
+          <input id="distrito" type="text" class="control" [(ngModel)]="distrito" maxlength="100" />
+        </div>
+        <div class="campo">
+          <label for="referencia">Referencia (opcional)</label>
+          <input
+            id="referencia"
+            type="text"
+            class="control"
+            [(ngModel)]="referencia"
+            maxlength="200"
+          />
+        </div>
+      </div>
+
+      <h4>Productos</h4>
+      @if (productoActual(); as p) {
+        <div class="selected-product">
+          <span>{{ etiquetaProducto(p) }} · {{ p.codigo }}</span
+          ><button class="btn secondary small" type="button" (click)="similaresDe.set(p)">
+            Ver productos similares
+          </button>
+        </div>
+      }
+      <div class="fila agregar">
+        <div class="campo grande">
+          <select class="control" [(ngModel)]="productoSel" aria-label="Producto">
+            <option value="">Seleccione un producto</option>
+            @for (p of productosVendibles(); track p.idProd) {
+              <option [value]="p.idProd">
+                {{ etiquetaProducto(p) }} - S/ {{ p.precioVenta }} (Stock: {{ p.stock }})
+              </option>
+            }
+          </select>
+        </div>
+        <div class="campo chico">
+          <input
+            type="number"
+            min="1"
+            class="control"
+            [(ngModel)]="cantidad"
+            placeholder="Cant."
+            aria-label="Cantidad"
+          />
+        </div>
+        <button type="button" class="btn-secundario" (click)="agregarItem()">Añadir</button>
+      </div>
+
+      @if (errorItem()) {
+        <div class="error-msg">{{ errorItem() }}</div>
+      }
+
+      @if (items().length > 0) {
+        <ul class="items-list">
+          @for (item of items(); track item.idProd) {
+            <li>
+              <span>{{ item.nombre }} · {{ item.cantidad }} u.</span>
+              @if (porId().get(item.idProd); as p) {
+                <button type="button" class="btn secondary small" (click)="similaresDe.set(p)">
+                  Ver similares
+                </button>
+                <span class="qty">
+                  <button
+                    type="button"
+                    [attr.aria-label]="'Restar una unidad de ' + item.nombre"
+                    (click)="carrito.restar(item.idProd)"
+                  >
+                    −
+                  </button>
+                  <button
+                    type="button"
+                    [disabled]="carrito.disponibles(p) < 1 || p.precioVenta === null"
+                    [attr.aria-label]="'Sumar una unidad de ' + item.nombre"
+                    (click)="errorItem.set(carrito.agregar(p))"
+                  >
+                    +
+                  </button>
+                </span>
+              }
+              <span>{{ item.cantidad * item.precio | currency: 'PEN' : 'S/ ' }}</span>
+              <button type="button" class="btn-quitar" (click)="quitarItem(item.idProd)">
+                Quitar
+              </button>
+            </li>
+          }
+        </ul>
+
+        <div class="total-linea">
+          Total: <strong>{{ total() | currency: 'PEN' : 'S/ ' }}</strong>
+        </div>
+
+        <button
+          type="button"
+          class="btn-primario"
+          [disabled]="guardando()"
+          (click)="guardarVenta()"
+        >
+          {{ guardando() ? 'Registrando...' : 'Confirmar y registrar venta' }}
+        </button>
+      }
+    </fieldset>
+  </div>
+
+  <!-- Historial -->
+  <div class="historial">
+    <h3>Historial de ventas</h3>
+    @if (cargandoVentas()) {
+      <p class="empty" role="status">Cargando ventas…</p>
+    }
+    <div class="grid-ventas">
+      @for (v of ventas(); track v.venta.idVenta) {
+        <div class="venta-card">
+          <div class="venta-header">
+            <span class="venta-id">Venta #{{ v.venta.idVenta | slice: 0 : 8 }}</span>
+            <span class="venta-fecha">{{ v.venta.fecha | date: 'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+          <div class="venta-body">
+            <p><strong>Cliente:</strong> {{ nombreCliente(v.venta.idCli) }}</p>
+            <p>
+              <strong>Pago:</strong> {{ v.venta.formaPago }}
+              <span class="badge-estado">{{ v.venta.estadoPedido }}</span>
+            </p>
+            <p>
+              <strong>Total:</strong>
+              <span class="badge-total">{{ v.total | currency: 'PEN' : 'S/ ' }}</span>
+            </p>
+            <ul class="detalles-ul">
+              @for (d of v.items; track d.idDetalle) {
+                <li>
+                  <span>{{ nombreProducto(d.idProd) }} (x{{ d.cantidad }})</span>
+                  <span>{{ d.cantidad * d.precioUnitario | currency: 'PEN' : 'S/ ' }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        </div>
+      } @empty {
+        @if (!cargandoVentas()) {
+          <p class="sin-datos">
+            {{ error() ? 'Revisa el mensaje de carga.' : 'No hay ventas registradas.' }}
+          </p>
+        }
+      }
+    </div>
+  </div>
+</div>
+@if (similaresDe(); as base) {
+  <app-producto-similares [producto]="base" (cerrar)="similaresDe.set(null)" />
+}

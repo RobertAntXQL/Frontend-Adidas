@@ -1,0 +1,193 @@
+<div class="pedidos-container">
+  <div class="pedidos-header">
+    <h1>Pedidos a Proveedor</h1>
+    <p>Reposición de mercadería: crear, recibir y cancelar pedidos</p>
+  </div>
+
+  @if (mensaje()) {
+    <div class="alert-ok" role="status">{{ mensaje() }}</div>
+  }
+  @if (error()) {
+    <div class="alert-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (desdePrediccion()) {
+    <div class="notice">
+      La cantidad propuesta corresponde al déficit estimado. Revisa el proveedor y el precio, añade
+      el producto y confirma el pedido.
+    </div>
+  }
+  <!-- Nuevo pedido -->
+  <div class="card-form">
+    <h3>Nuevo pedido</h3>
+    <fieldset class="form-fields" [disabled]="guardando() || cargandoDatos()">
+      <div class="fila">
+        <div class="campo">
+          <label for="proveedor">Proveedor</label>
+          <select id="proveedor" class="control" [(ngModel)]="idProv">
+            <option value="">Seleccione...</option>
+            @for (pv of proveedores(); track pv.idProv) {
+              <option [value]="pv.idProv">{{ pv.razonSocial }}</option>
+            }
+          </select>
+        </div>
+        <div class="campo grande">
+          <label for="obs">Observación (opcional)</label>
+          <input id="obs" type="text" class="control" [(ngModel)]="observacion" maxlength="200" />
+        </div>
+      </div>
+
+      <h4>Productos</h4>
+      <div class="fila agregar">
+        <div class="campo grande">
+          <select
+            class="control"
+            aria-label="Producto"
+            [ngModel]="productoSel()"
+            (ngModelChange)="alElegirProducto($event)"
+          >
+            <option value="">Seleccione un producto</option>
+            @for (p of productos(); track p.idProd) {
+              <option [value]="p.idProd">{{ etiquetaProducto(p) }} (Stock: {{ p.stock }})</option>
+            }
+          </select>
+        </div>
+        <div class="campo chico">
+          <input
+            type="number"
+            min="1"
+            class="control"
+            [(ngModel)]="cantidad"
+            placeholder="Cant."
+            aria-label="Cantidad"
+          />
+        </div>
+        <div class="campo chico">
+          <input
+            type="number"
+            min="0"
+            step="0.01"
+            class="control"
+            [(ngModel)]="precio"
+            placeholder="P. compra"
+            aria-label="Precio de compra"
+          />
+        </div>
+        <button type="button" class="btn-secundario" (click)="agregarItem()">Añadir</button>
+      </div>
+
+      @if (errorItem()) {
+        <div class="error-msg">{{ errorItem() }}</div>
+      }
+
+      @if (items().length > 0) {
+        <ul class="items-list">
+          @for (item of items(); track item.idProd) {
+            <li>
+              <span
+                >{{ item.nombre }} (x{{ item.cantidad }} a
+                {{ item.precio | currency: 'PEN' : 'S/ ' }})</span
+              >
+              <span>{{ item.cantidad * item.precio | currency: 'PEN' : 'S/ ' }}</span>
+              <button type="button" class="btn-quitar" (click)="quitarItem(item.idProd)">
+                Quitar
+              </button>
+            </li>
+          }
+        </ul>
+
+        <div class="total-linea">
+          Total: <strong>{{ total() | currency: 'PEN' : 'S/ ' }}</strong>
+        </div>
+
+        <button type="button" class="btn-primario" [disabled]="guardando()" (click)="crearPedido()">
+          {{ guardando() ? 'Registrando...' : 'Registrar pedido' }}
+        </button>
+      }
+    </fieldset>
+  </div>
+
+  <!-- Historial -->
+  <div class="historial">
+    <h3>Historial de pedidos</h3>
+
+    <div class="recepcion">
+      <label for="almRecepcion">Almacén de recepción:</label>
+      <select
+        id="almRecepcion"
+        class="control"
+        [(ngModel)]="idAlmaRecepcion"
+        [disabled]="!!procesando() || guardando()"
+      >
+        <option value="">Seleccione...</option>
+        @for (a of almacenes(); track a.idAlma) {
+          <option [value]="a.idAlma">{{ a.letraZona }} - {{ a.descripcion }}</option>
+        }
+      </select>
+    </div>
+
+    @if (cargandoPedidos()) {
+      <p class="empty" role="status">Cargando pedidos…</p>
+    }
+    <div class="grid-pedidos">
+      @for (p of pedidos(); track p.pedido.idPedido) {
+        <div class="pedido-card">
+          <div class="pedido-header">
+            <span class="pedido-id">Pedido #{{ p.pedido.idPedido | slice: 0 : 8 }}</span>
+            <span class="pedido-fecha">{{ p.pedido.fecha | date: 'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+          <div class="pedido-body">
+            <p><strong>Proveedor:</strong> {{ nombreProveedor(p.pedido.idProv) }}</p>
+            <p>
+              <strong>Estado:</strong>
+              <span [class]="'badge-estado ' + p.pedido.estado.toLowerCase()">{{
+                p.pedido.estado
+              }}</span>
+            </p>
+            @if (p.pedido.observacion) {
+              <p><strong>Observación:</strong> {{ p.pedido.observacion }}</p>
+            }
+            <p>
+              <strong>Total:</strong>
+              <span class="badge-total">{{ p.total | currency: 'PEN' : 'S/ ' }}</span>
+            </p>
+
+            <ul class="detalles-ul">
+              @for (d of p.items; track d.idPedDet) {
+                <li>
+                  <span>{{ nombreProducto(d.idProd) }} (x{{ d.cantidad }})</span>
+                  <span>{{ d.cantidad * d.precioCompra | currency: 'PEN' : 'S/ ' }}</span>
+                </li>
+              }
+            </ul>
+
+            @if (p.pedido.estado === 'Pendiente') {
+              <div class="acciones-pedido">
+                <button
+                  class="btn-recibir"
+                  [disabled]="!!procesando() || guardando()"
+                  (click)="recibir(p)"
+                >
+                  Recibir
+                </button>
+                <button
+                  class="btn-cancelar"
+                  [disabled]="!!procesando() || guardando()"
+                  (click)="cancelar(p)"
+                >
+                  Cancelar
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+      } @empty {
+        @if (!cargandoPedidos()) {
+          <p class="sin-datos">
+            {{ error() ? 'Revisa el mensaje de carga.' : 'No hay pedidos registrados.' }}
+          </p>
+        }
+      }
+    </div>
+  </div>
+</div>

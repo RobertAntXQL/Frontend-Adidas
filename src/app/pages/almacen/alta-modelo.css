@@ -1,0 +1,60 @@
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.datos-modelo {
+  display: grid;
+  grid-template-columns: 1fr 1.45fr 1fr 0.8fr 0.8fr;
+  gap: 12px;
+  margin: 18px 0;
+}
+.field,
+.opciones label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #495057;
+}
+.tallas-stock {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+  gap: 10px;
+}
+.opciones {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+.opciones select {
+  background-color: white;
+  min-height: 32px;
+  border: 1px solid var(--borde);
+  border-radius: 4px;
+  padding-left: 6px;
+}
+details {
+  margin: 12px 0;
+}
+summary {
+  cursor: pointer;
+  font-size: 0.82rem;
+  color: #485462;
+}
+.extra {
+  width: 10rem;
+}
+.actions {
+  margin-top: 10px;
+}
+@media (max-width: 1000px) {
+  .datos-modelo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 550px) {
+  .datos-modelo {
+    grid-template-columns: 1fr;
+  }
+}

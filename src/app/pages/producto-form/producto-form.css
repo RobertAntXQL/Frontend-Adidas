@@ -1,0 +1,56 @@
+.product-form-dialog {
+  width: min(680px, calc(100vw - 2rem));
+}
+h3 {
+  margin-top: 0;
+}
+.fila {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.campo {
+  flex: 1;
+  min-width: 150px;
+  margin-bottom: 1rem;
+}
+.campo label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+  color: #475569;
+}
+.nota {
+  font-size: 0.875rem;
+  color: #576579;
+}
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+.btn-guardar,
+.btn-cancelar {
+  border: 1px solid #111;
+  background: #111;
+  color: white;
+  min-height: 42px;
+  border-radius: 0.25rem;
+  padding: 0.6rem 1rem;
+  font-weight: 600;
+}
+.btn-cancelar {
+  background: #fff;
+  color: #111;
+  border-color: #cad1db;
+}
+.alert-error {
+  background: #fff1f3;
+  color: #941d30;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  border-radius: 0.3rem;
+}

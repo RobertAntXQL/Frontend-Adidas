@@ -1,0 +1,261 @@
+.ventas-container {
+  padding: 2rem;
+  background: #f8fafc;
+}
+.ventas-header {
+  margin-bottom: 1.5rem;
+}
+.ventas-header h1 {
+  font-size: 1.5rem;
+  color: #1e293b;
+  margin: 0;
+}
+.ventas-header p {
+  color: #64748b;
+  margin-top: 0.25rem;
+}
+
+.card-form {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  margin-bottom: 2rem;
+}
+.card-form h3,
+.historial h3 {
+  margin-top: 0;
+  color: #1e293b;
+}
+.card-form h4 {
+  color: #475569;
+  margin: 1rem 0 0.5rem;
+}
+.fila {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+.fila .campo {
+  flex: 1;
+  min-width: 180px;
+}
+.campo.grande {
+  flex: 3;
+  min-width: 220px;
+}
+.campo.chico {
+  flex: 0 0 100px;
+  min-width: 90px;
+}
+.fila.agregar {
+  align-items: flex-start;
+}
+.campo label {
+  display: block;
+  margin-bottom: 0.375rem;
+  color: #475569;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.btn-secundario {
+  background: #111111;
+  color: white;
+  border: none;
+  padding: 0.6rem 1.1rem;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+.btn-secundario:hover {
+  background: #333333;
+}
+.btn-primario {
+  background: #179844;
+  color: white;
+  border: none;
+  width: 100%;
+  padding: 0.75rem;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  font-weight: bold;
+  margin-top: 0.5rem;
+}
+.btn-primario:hover {
+  background: #087a58;
+}
+.btn-primario:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+}
+
+.items-list {
+  list-style: none;
+  margin: 1rem 0 0.5rem;
+  padding: 0.5rem 1rem;
+  background: #f1f5f9;
+  border-radius: 0.375rem;
+}
+.items-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.35rem 0;
+  font-size: 0.875rem;
+}
+.items-list li span:first-child {
+  flex: 1;
+}
+.btn-quitar {
+  background: none;
+  border: none;
+  color: #ef4444;
+  cursor: pointer;
+}
+.total-linea {
+  text-align: right;
+  font-size: 1.1rem;
+  color: #1e293b;
+  margin: 0.5rem 0;
+}
+
+.error-msg {
+  color: #ef4444;
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+  font-weight: 500;
+}
+.alert-ok {
+  background: #dcfce7;
+  color: #166534;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  margin-bottom: 1rem;
+}
+.alert-error {
+  background: #fee2e2;
+  color: #991b1b;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  margin-bottom: 1rem;
+}
+
+.grid-ventas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 1.5rem;
+}
+.venta-card {
+  background: white;
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  border-left: 4px solid #111111;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+.venta-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  color: #64748b;
+  margin-bottom: 0.75rem;
+}
+.venta-id {
+  font-weight: bold;
+  color: #1e293b;
+}
+.venta-body p {
+  margin: 0.25rem 0;
+  font-size: 0.9rem;
+  color: #334155;
+}
+.badge-total {
+  background: #f0f2f5;
+  color: #111111;
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.25rem;
+  font-weight: bold;
+}
+.badge-estado {
+  background: #dcfce7;
+  color: #166534;
+  padding: 0.1rem 0.5rem;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  margin-left: 0.5rem;
+}
+.detalles-ul {
+  list-style: none;
+  padding: 0.5rem 0 0;
+  margin: 0.5rem 0 0;
+  border-top: 1px solid #e2e8f0;
+  font-size: 0.875rem;
+}
+.detalles-ul li {
+  display: flex;
+  justify-content: space-between;
+  color: #475569;
+  margin-bottom: 0.25rem;
+  gap: 1rem;
+}
+.sin-datos {
+  color: #64748b;
+}
+.form-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.selected-product {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem;
+  background: #f5f7f9;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+  flex-wrap: wrap;
+}
+@media (max-width: 768px) {
+  .ventas-container {
+    padding: 1.25rem;
+  }
+  .ventas-header h1 {
+    font-size: 1.5rem;
+  }
+  .card-form {
+    padding: 1rem;
+  }
+  .items-list li {
+    flex-wrap: wrap;
+  }
+}
+
+.ventas-header h1 {
+  margin-top: 1rem;
+  color: #111;
+}
+.qty {
+  display: inline-flex;
+  gap: 4px;
+}
+.qty button {
+  color: #111;
+  border: 1px solid #cdd1d4;
+  background: #fff;
+  border-radius: 4px;
+  min-width: 30px;
+  height: 32px;
+}
+.items-list li {
+  flex-wrap: wrap;
+}
+.ventas-container {
+  background: var(--fondo);
+}

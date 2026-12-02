@@ -1,0 +1,50 @@
+<dialog appModal class="app-dialog" (cerrado)="cerrar.emit()" aria-labelledby="tituloSimilares">
+  <div class="dialog-header">
+    <div>
+      <h2 id="tituloSimilares">Productos similares disponibles</h2>
+      <p class="help">Alternativas a {{ producto().nombre }} para la atención en tienda.</p>
+    </div>
+    <button class="close-btn" (click)="cerrar.emit()" aria-label="Cerrar recomendaciones">×</button>
+  </div>
+  @if (cargando()) {
+    <p class="empty" role="status">Consultando sugerencias y existencias…</p>
+  } @else if (error()) {
+    <div class="notice error" role="alert">{{ error() }}</div>
+    <button class="btn secondary" (click)="cargar()">Reintentar</button>
+  } @else if (similares().length === 0) {
+    <div class="empty">
+      <h2>Sin alternativas disponibles</h2>
+      <p>No se encontraron otros modelos con stock de la misma categoría y uso en esta consulta.</p>
+    </div>
+  } @else {
+    <div class="similar-grid">
+      @for (s of similares(); track s.idProd) {
+        <article class="similar-card">
+          <img [fotoProducto]="s" [alt]="s.nombre" loading="lazy" />
+          <h3>{{ s.nombre }}</h3>
+          <p class="muted">{{ s.codigo }} · {{ s.color }}</p>
+          <p>
+            Talla: <strong>{{ s.talla || 'Única' }}</strong>
+          </p>
+          <strong>{{ s.precioVenta | currency: 'PEN' : 'S/ ' : '1.2-2' }}</strong>
+          <p>
+            <span class="badge ok">{{ s.stock }} unidades disponibles</span>
+          </p>
+          <p class="muted">Afinidad del catálogo: {{ s.similitud | number: '1.0-1' }}%</p>
+          <a
+            class="btn full"
+            routerLink="/productos"
+            [queryParams]="{ modelo: s.idProd }"
+            (click)="cerrar.emit()"
+            >Ver modelo y tallas</a
+          >
+        </article>
+      }
+    </div>
+  }
+  <p class="help algorithm-help">
+    Las alternativas tienen la misma categoría y, en calzado, el mismo uso. Se ordenan por sus
+    características y precio. El porcentaje indica afinidad de catálogo, no probabilidad de compra.
+    Verifica la talla solicitada por el cliente.
+  </p>
+</dialog>

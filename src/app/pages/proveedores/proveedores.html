@@ -1,0 +1,256 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Gestión de Proveedores</h1>
+      <p>Registra proveedores y solicita pedidos para la reposición de productos.</p>
+    </div>
+  </header>
+  @if (error()) {
+    <div class="notice error" role="alert">{{ error() }}</div>
+  }
+  @if (mensaje()) {
+    <div class="notice ok" role="status">{{ mensaje() }}</div>
+  }
+  <div class="two-columns">
+    <section class="panel">
+      <h2>{{ editando() ? 'Editar proveedor' : 'Agregar proveedor' }}</h2>
+      <form #form="ngForm" (ngSubmit)="guardar(form)">
+        <div class="form-grid">
+          <div class="field">
+            <label for="rucDni">RUC / DNI *</label
+            ><input
+              id="rucDni"
+              class="control"
+              name="rucDni"
+              [(ngModel)]="datos.rucDni"
+              required
+              maxlength="20"
+              placeholder="Ej. 20123456789"
+            />
+          </div>
+          <div class="field">
+            <label for="razonSocial">Razón social *</label
+            ><input
+              id="razonSocial"
+              class="control"
+              name="razonSocial"
+              [(ngModel)]="datos.razonSocial"
+              required
+              maxlength="150"
+              placeholder="Ej. Adidas Perú SAC"
+            />
+          </div>
+          <div class="field">
+            <label for="contacto">Contacto</label
+            ><input
+              id="contacto"
+              placeholder="Ej. Luis Torres"
+              class="control"
+              name="contacto"
+              [(ngModel)]="datos.contacto"
+              maxlength="100"
+            />
+          </div>
+          <div class="field">
+            <label for="telefono">Teléfono</label
+            ><input
+              id="telefono"
+              placeholder="Ej. 987654321"
+              class="control"
+              name="telefono"
+              [(ngModel)]="datos.telefono"
+              maxlength="20"
+              type="tel"
+            />
+          </div>
+          <div class="field">
+            <label for="email">Correo</label
+            ><input
+              id="email"
+              placeholder="proveedor@correo.com"
+              class="control"
+              name="email"
+              [(ngModel)]="datos.email"
+              type="email"
+              email
+              maxlength="100"
+            />
+          </div>
+          <div class="field">
+            <label for="ciudad">Ciudad</label
+            ><input
+              id="ciudad"
+              placeholder="Ej. Lima"
+              class="control"
+              name="ciudad"
+              [(ngModel)]="datos.ciudad"
+              maxlength="100"
+            />
+          </div>
+          <div class="field span-all">
+            <label for="direccionProv">Dirección</label
+            ><input
+              id="direccionProv"
+              placeholder="Av./Calle/Jr., número"
+              class="control"
+              name="direccion"
+              [(ngModel)]="datos.direccion"
+              maxlength="200"
+            />
+          </div>
+          <div class="field">
+            <label for="pais">País</label
+            ><input
+              id="pais"
+              class="control"
+              name="pais"
+              [(ngModel)]="datos.pais"
+              maxlength="100"
+            />
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" type="submit" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando…' : 'Guardar proveedor' }}
+          </button>
+          @if (editando()) {
+            <button
+              class="btn secondary"
+              type="button"
+              (click)="cancelar(form)"
+              [disabled]="guardando()"
+            >
+              Cancelar edición
+            </button>
+          }
+        </div>
+      </form>
+    </section>
+    <section class="panel">
+      <h2>Solicitar pedido a proveedor</h2>
+
+      <div class="form-grid">
+        <div class="field span-all">
+          <label for="proveedorPedido">Proveedor</label
+          ><select id="proveedorPedido" class="control" [(ngModel)]="proveedorPedido">
+            <option value="">Selecciona un proveedor</option>
+            @for (p of proveedores(); track p.idProv) {
+              <option [value]="p.idProv">{{ p.razonSocial }}</option>
+            }
+          </select>
+        </div>
+        <div class="field span-all">
+          <label for="productoPedido">Producto a reponer</label
+          ><select id="productoPedido" class="control" [(ngModel)]="productoPedido">
+            <option value="">Selecciona un producto</option>
+            @for (p of productos(); track p.idProd) {
+              <option [value]="p.idProd">
+                {{ p.nombre }} · {{ p.talla || 'Única' }} · {{ p.codigo }}
+              </option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label for="cantidadPedido">Cantidad solicitada</label
+          ><input
+            id="cantidadPedido"
+            class="control"
+            type="number"
+            min="1"
+            step="1"
+            [(ngModel)]="cantidadPedido"
+          />
+        </div>
+        <div class="field">
+          <label for="observacionPedido">Observación</label
+          ><input
+            id="observacionPedido"
+            placeholder="Ej. Reposición por stock bajo"
+            class="control"
+            [(ngModel)]="observacionPedido"
+            maxlength="200"
+          />
+        </div>
+      </div>
+      @if (errorPedido()) {
+        <p class="error-msg" role="alert">{{ errorPedido() }}</p>
+      }
+      <button class="btn" (click)="solicitarPedido()" [disabled]="cargando() || enviandoPedido()">
+        {{ enviandoPedido() ? 'Solicitando…' : 'Solicitar pedido' }}
+      </button>
+    </section>
+  </div>
+  <section class="panel">
+    <div class="page-header">
+      <h2>Proveedores registrados</h2>
+      <a class="text-link" routerLink="/pedidos">Pedidos registrados</a>
+      <div class="actions">
+        <input
+          class="control search-provider"
+          type="search"
+          aria-label="Buscar proveedor"
+          [(ngModel)]="busqueda"
+          placeholder="Buscar proveedor…"
+        /><button class="btn secondary" (click)="cargar()" [disabled]="cargando()">
+          Actualizar
+        </button>
+      </div>
+    </div>
+    @if (cargando()) {
+      <p class="empty" role="status">Cargando proveedores…</p>
+    } @else {
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>RUC / DNI</th>
+              <th>Razón social</th>
+              <th>Contacto</th>
+              <th>Teléfono</th>
+              <th>Ciudad</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of filtrados(); track p.idProv) {
+              <tr>
+                <td>{{ p.rucDni }}</td>
+                <td>
+                  <strong>{{ p.razonSocial }}</strong><br /><span class="muted">{{
+                    p.email || 'Sin correo'
+                  }}</span>
+                </td>
+                <td>{{ p.contacto || '—' }}</td>
+                <td>{{ p.telefono || '—' }}</td>
+                <td>{{ p.ciudad || '—' }}</td>
+                <td>
+                  <div class="actions">
+                    <button
+                      class="btn secondary small"
+                      (click)="editar(p)"
+                      [disabled]="guardando()"
+                    >
+                      Editar</button
+                    ><button
+                      class="btn danger small"
+                      (click)="eliminar(p)"
+                      [disabled]="!!eliminando() || guardando()"
+                    >
+                      Eliminar
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="empty">
+                  {{ error() ? 'No se pudo cargar la lista.' : 'No hay proveedores para mostrar.' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</section>

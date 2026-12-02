@@ -1,0 +1,168 @@
+<section class="page profile-page">
+  <h1 class="sr-only">Perfil del usuario</h1>
+  @if (error()) {
+    <div class="notice error" role="alert">
+      {{ error() }}
+      @if (!perfil()) {
+        <button class="btn secondary small" (click)="cargar()">Reintentar</button>
+      }
+    </div>
+  }
+  @if (mensaje()) {
+    <div class="notice ok" role="status">{{ mensaje() }}</div>
+  }
+  @if (cargando()) {
+    <p class="empty" role="status">Cargando perfil…</p>
+  } @else if (perfil(); as p) {
+    <section class="panel profile-card">
+      <div class="identity">
+        <span class="avatar" aria-hidden="true"><i></i></span>
+        <div>
+          <h2>{{ p.nombre }} {{ p.apellido }}</h2>
+          <span class="rol">{{ p.rol }}</span>
+        </div>
+      </div>
+      <div class="profile-data">
+        <label class="field" for="perfilUsuario"
+          >Usuario<input id="perfilUsuario" class="control" [value]="p.username" readonly
+        /></label>
+        <label class="field" for="perfilDni"
+          >DNI<input id="perfilDni" class="control" [value]="p.dni" readonly
+        /></label>
+        <label class="field"
+          >Celular<input class="control" [value]="p.numeroCelu || 'Sin registrar'" readonly
+        /></label>
+        <label class="field"
+          >Dirección<input class="control" [value]="p.direccion || 'Sin registrar'" readonly
+        /></label>
+      </div>
+      <details class="profile-options">
+        <summary>Editar datos personales</summary>
+        <form #form="ngForm" (ngSubmit)="guardar(form)">
+          <div class="form-grid">
+            <div class="field">
+              <label for="perfilNombre">Nombres *</label
+              ><input
+                id="perfilNombre"
+                class="control"
+                name="nombre"
+                [(ngModel)]="datos.nombre"
+                required
+                maxlength="100"
+                autocomplete="given-name"
+              />
+            </div>
+            <div class="field">
+              <label for="perfilApellido">Apellidos *</label
+              ><input
+                id="perfilApellido"
+                class="control"
+                name="apellido"
+                [(ngModel)]="datos.apellido"
+                required
+                maxlength="100"
+                autocomplete="family-name"
+              />
+            </div>
+            <div class="field">
+              <label for="perfilNacimiento">Fecha de nacimiento</label
+              ><input
+                id="perfilNacimiento"
+                class="control"
+                type="date"
+                name="fechaNacimiento"
+                [(ngModel)]="datos.fechaNacimiento"
+                [max]="hoy"
+                autocomplete="bday"
+              />
+            </div>
+            <div class="field">
+              <label for="perfilCelu">Celular</label
+              ><input
+                id="perfilCelu"
+                class="control"
+                type="tel"
+                name="numeroCelu"
+                [(ngModel)]="datos.numeroCelu"
+                maxlength="20"
+                autocomplete="tel"
+              />
+            </div>
+            <div class="field span-all">
+              <label for="perfilDireccion">Dirección</label
+              ><input
+                id="perfilDireccion"
+                class="control"
+                name="direccion"
+                [(ngModel)]="datos.direccion"
+                maxlength="200"
+                autocomplete="street-address"
+              />
+            </div>
+          </div>
+          <button class="btn" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando…' : 'Guardar cambios' }}
+          </button>
+        </form>
+      </details>
+      <details class="profile-options">
+        <summary>Cambiar contraseña</summary>
+        @if (errorPassword()) {
+          <div class="notice error" role="alert">{{ errorPassword() }}</div>
+        }
+        @if (mensajePassword()) {
+          <div class="notice ok" role="status">{{ mensajePassword() }}</div>
+        }
+        <form #passwordForm="ngForm" (ngSubmit)="cambiarPassword(passwordForm)">
+          <div class="form-grid">
+            <div class="field span-all">
+              <label for="passwordActual">Contraseña actual</label
+              ><input
+                id="passwordActual"
+                class="control"
+                type="password"
+                name="passwordActual"
+                [(ngModel)]="passwordActual"
+                required
+                maxlength="72"
+                autocomplete="current-password"
+              />
+            </div>
+            <div class="field">
+              <label for="passwordNueva">Nueva contraseña</label
+              ><input
+                id="passwordNueva"
+                class="control"
+                type="password"
+                name="passwordNueva"
+                [(ngModel)]="passwordNueva"
+                required
+                minlength="8"
+                maxlength="72"
+                autocomplete="new-password"
+              />
+            </div>
+            <div class="field">
+              <label for="confirmacion">Confirmar nueva contraseña</label
+              ><input
+                id="confirmacion"
+                class="control"
+                type="password"
+                name="confirmacion"
+                [(ngModel)]="confirmacion"
+                required
+                minlength="8"
+                maxlength="72"
+                autocomplete="new-password"
+              />
+            </div>
+          </div>
+          <p class="help">Usa al menos 8 caracteres.</p>
+          <button class="btn" [disabled]="cambiando()">
+            {{ cambiando() ? 'Actualizando…' : 'Actualizar contraseña' }}
+          </button>
+        </form>
+      </details>
+    </section>
+  }
+</section>

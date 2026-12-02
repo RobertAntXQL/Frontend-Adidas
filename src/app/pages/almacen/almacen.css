@@ -1,0 +1,150 @@
+.stock-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  padding-bottom: 0.6rem;
+}
+.operation-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.operation-fields > .btn {
+  margin-top: 1rem;
+}
+
+.page-header {
+  margin-bottom: 22px;
+}
+.tabs {
+  margin-bottom: clamp(26px, 4vw, 48px);
+}
+.balance-tools {
+  margin: 0.1rem 0 0.65rem;
+}
+.balance-tools > summary,
+.opciones-operacion summary {
+  font-size: 0.77rem;
+  color: #566270;
+  cursor: pointer;
+}
+.toolbar {
+  margin-top: 12px;
+}
+.codigo {
+  background: none;
+  border: 0;
+  text-align: left;
+  padding: 0;
+  font-weight: 700;
+  color: inherit;
+}
+.codigo:hover {
+  text-decoration: underline;
+}
+.operacion-linea {
+  display: grid;
+  grid-template-columns: 1.15fr 1.15fr 0.7fr 1.5fr 1.15fr;
+  align-items: end;
+  gap: 12px;
+}
+.operacion-linea label,
+.zona-corta {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.zona-corta {
+  margin-top: 12px;
+  max-width: 240px;
+}
+.opciones-operacion {
+  margin-top: 12px;
+}
+.ingreso-tallas {
+  margin-top: 24px;
+  border-top: 1px solid var(--border, #e1e5eb);
+  padding-top: 18px;
+}
+.ingreso-tallas h3 {
+  margin: 0 0 6px;
+  font-size: 0.96rem;
+}
+.tallas-ingreso-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+.talla-ingreso {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 10px;
+  border: 1px solid #e1e5eb;
+  border-radius: 5px;
+  background: #fafbfc;
+  font-size: 0.8rem;
+}
+.talla-ingreso.con-unidades {
+  border-color: #111;
+  background: #fff;
+}
+.talla-ingreso .muted,
+.etiqueta-ingresan {
+  font-size: 0.72rem;
+}
+.talla-ingreso .control {
+  width: 100%;
+  min-width: 0;
+}
+.otra-talla {
+  margin-top: 14px;
+}
+.otra-talla summary {
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+.talla-extra {
+  max-width: 150px;
+}
+.resumen-ingreso {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 0 6px;
+  font-size: 0.86rem;
+}
+.total-operacion {
+  margin: 20px 0 10px;
+  font-size: 0.85rem;
+}
+.data-table td {
+  padding: 0.75rem;
+}
+.data-table th {
+  padding: 0.7rem;
+}
+.tabs button:disabled {
+  opacity: 0.75;
+}
+@media (max-width: 1050px) {
+  .operacion-linea {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 650px) {
+  .operacion-linea {
+    grid-template-columns: 1fr;
+  }
+}
+
+button.text-link {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+}

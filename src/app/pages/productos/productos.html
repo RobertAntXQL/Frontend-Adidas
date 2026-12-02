@@ -1,0 +1,136 @@
+<section class="page catalog-page">
+  @if (cargando()) {
+    <p class="panel empty" role="status">Cargando catálogo…</p>
+  } @else if (error()) {
+    <div class="notice error" role="alert">
+      {{ error() }} <button class="btn secondary small" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (modeloId()) {
+    @if (detalle(); as m) {
+      @for (id of [modeloId()]; track id) {
+        <app-producto-detalle
+          [variantes]="m.variantes"
+          [idInicial]="id"
+          [tipoTalla]="categoriaDe(m.base)?.tipoTalla"
+          [puedeVender]="puedeVender()"
+          (agregado)="alAgregar($event)"
+        />
+      }
+    } @else {
+      <div class="panel empty">
+        <p>Este modelo ya no figura en el catálogo.</p>
+        <a class="btn secondary" routerLink="/productos">Volver al catálogo</a>
+      </div>
+    }
+  } @else {
+    <h1 class="sr-only">Zona de Ventas</h1>
+    <div class="catalog-toolbar">
+      <label class="sr-only" for="buscarModelo">Buscar por nombre, código o talla</label>
+      <input
+        id="buscarModelo"
+        class="control search-field"
+        type="search"
+        [(ngModel)]="busqueda"
+        placeholder="Buscar zapatillas por nombre…"
+      />
+      <div class="catalog-actions">
+        <button
+          class="text-action"
+          (click)="filtrosAbiertos.set(!filtrosAbiertos())"
+          [attr.aria-expanded]="filtrosAbiertos()"
+        >
+          Filtros
+        </button>
+        @if (puedeVender()) {
+          <a class="btn secondary small" routerLink="/ventas"
+            >Ver compra ({{ carrito.unidades() }})</a
+          >
+        }
+      </div>
+    </div>
+    @if (filtrosAbiertos()) {
+      <div class="filters">
+        <label
+          >Categoría
+          <select class="control" [(ngModel)]="categoria">
+            <option value="">Todas</option>
+            @for (c of categorias(); track c.idCategoria) {
+              <option [value]="c.idCategoria">{{ c.nombre }}</option>
+            }
+          </select></label
+        >
+        <label><input type="checkbox" [(ngModel)]="soloDisponibles" /> Solo con stock</label>
+        <button class="btn secondary small" (click)="cargar()">Actualizar</button>
+        @if (puedeEditar()) {
+          <a class="text-link" routerLink="/almacen" [queryParams]="{ pestana: 'producto' }"
+            >Agregar producto</a
+          >
+        }
+      </div>
+    }
+    @if (mensaje()) {
+      <div class="notice ok" role="status">{{ mensaje() }}</div>
+    }
+    <div class="catalog-grid">
+      @for (m of modelos(); track m.clave) {
+        <article class="product-card">
+          <a
+            class="producto-ficha"
+            routerLink="/productos"
+            [queryParams]="{ modelo: m.base.idProd }"
+            (click)="mensaje.set('')"
+            [attr.aria-label]="'Ver tallas de ' + m.base.nombre"
+          >
+            <div class="product-image">
+              <img [fotoProducto]="m.foto" [alt]="m.base.nombre" loading="lazy" />
+              <span class="availability" [class.sold-out]="!m.stock">{{
+                m.stock ? 'DISPONIBLES: ' + m.stock + ' U.' : 'SIN STOCK'
+              }}</span>
+            </div>
+            <div class="product-body">
+              <span class="category-label">{{
+                categoriaDe(m.base)?.nombre || m.base.idCategoria
+              }}</span>
+              <h2>{{ m.base.nombre }}</h2>
+              <p>
+                {{ m.base.color || 'Tienda' }} · {{ m.variantes.length }}
+                {{ m.variantes.length === 1 ? 'variante' : 'tallas' }}
+              </p>
+              <strong>
+                @if (m.precio !== null) {
+                  @if (m.variosPrecios) {
+                    Desde
+                  }
+                  {{ m.precio | currency: 'PEN' : 'S/ ' : '1.2-2' }}
+                } @else {
+                  Precio por registrar
+                }
+              </strong>
+            </div> </a
+          ><button
+            class="card-similar"
+            type="button"
+            [attr.aria-label]="'Ver similares de ' + m.base.nombre"
+            (click)="similaresDe.set(m.variantes.find(disponible) || m.base)"
+          >
+            Ver similares
+          </button>
+        </article>
+      } @empty {
+        <div class="panel empty">
+          <h2>No hay productos para estos filtros</h2>
+          <button
+            class="btn secondary"
+            (click)="busqueda.set(''); categoria.set(''); soloDisponibles.set(false)"
+          >
+            Limpiar filtros
+          </button>
+        </div>
+      }
+    </div>
+  }
+</section>
+
+@if (similaresDe(); as p) {
+  <app-producto-similares [producto]="p" (cerrar)="similaresDe.set(null)" />
+}

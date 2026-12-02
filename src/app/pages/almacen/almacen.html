@@ -1,0 +1,550 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Gestión y Control de Inventario (Almacén)</h1>
+      <p>Monitoreo de existencias y auditoría de movimientos de tienda.</p>
+    </div>
+  </header>
+  @if (error()) {
+    <div class="notice error" role="alert">{{ error() }}</div>
+  }
+  @if (mensaje()) {
+    <div class="notice ok" role="status">{{ mensaje() }}</div>
+  }
+  <nav class="tabs" aria-label="Secciones de almacén">
+    <button
+      [disabled]="guardandoModelo() || operacionBloqueada()"
+      [class.active]="tab() === 'balance'"
+      [attr.aria-pressed]="tab() === 'balance'"
+      (click)="tab.set('balance')"
+    >
+      Balance de Stock</button
+    ><button
+      [disabled]="guardandoModelo() || operacionBloqueada()"
+      [class.active]="tab() === 'operacion'"
+      [attr.aria-pressed]="tab() === 'operacion'"
+      (click)="tab.set('operacion')"
+    >
+      Nueva Operación</button
+    ><button
+      [disabled]="guardandoModelo() || operacionBloqueada()"
+      [class.active]="tab() === 'producto'"
+      [attr.aria-pressed]="tab() === 'producto'"
+      (click)="tab.set('producto')"
+    >
+      Agregar Producto</button
+    ><button
+      [disabled]="guardandoModelo() || operacionBloqueada()"
+      [class.active]="tab() === 'historial'"
+      [attr.aria-pressed]="tab() === 'historial'"
+      (click)="tab.set('historial')"
+    >
+      Historial
+    </button>
+  </nav>
+  @if (error() && !productos().length) {
+    <button class="btn secondary small" (click)="cargar()">Reintentar</button>
+  }
+  @if (cargando()) {
+    <p class="panel empty" role="status">Cargando inventario…</p>
+  } @else if (!error() || productos().length) {
+    @if (tab() === 'balance') {
+      <section class="panel">
+        <h2>Estado Actual de Existencias</h2>
+        <details class="balance-tools">
+          <summary>Opciones de inventario</summary>
+          <div class="toolbar">
+            <div class="field wide">
+              <label for="buscarStock">Buscar producto</label
+              ><input
+                id="buscarStock"
+                class="control"
+                type="search"
+                [(ngModel)]="busqueda"
+                placeholder="Código, modelo, talla o color"
+              />
+            </div>
+            <label class="stock-filter"
+              ><input type="checkbox" [(ngModel)]="soloBajos" /> Solo productos a reponer ({{
+                bajos().length
+              }})</label
+            ><a class="btn secondary small" routerLink="/predicciones">Predicción de demanda</a>
+            <button class="btn secondary small" (click)="tab.set('zonas')">Zonas de almacén</button
+            ><button class="btn secondary small" (click)="cargar()">Actualizar</button>
+          </div>
+        </details>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Zapatilla / producto</th>
+                <th>Talla</th>
+                <th>Color</th>
+                <th>Stock actual</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of balance(); track p.idProd) {
+                <tr>
+                  <td>
+                    <button
+                      type="button"
+                      class="codigo"
+                      (click)="abrirProducto(p)"
+                      [attr.aria-label]="'Editar ' + p.codigo"
+                    >
+                      {{ p.codigo }}
+                    </button>
+                  </td>
+                  <td>{{ p.nombre }}</td>
+                  <td>{{ p.talla || 'Única' }}</td>
+                  <td>{{ p.color || '—' }}</td>
+                  <td>
+                    <strong>{{ p.stock }} u.</strong><br /><span
+                      class="badge"
+                      [class.low]="p.stock <= p.stockMinimo"
+                      [class.ok]="p.stock > p.stockMinimo"
+                      >{{
+                        p.stock === 0 ? 'Agotado' : p.stock <= p.stockMinimo ? 'Reponer' : 'Óptimo'
+                      }}</span
+                    >
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5" class="empty">No hay productos para estos filtros.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+    @if (tab() === 'operacion') {
+      <section class="panel">
+        <h2>Registrar Operación (Movimientos y Detalle)</h2>
+        @if (verificarMovimiento()) {
+          <button
+            class="btn secondary small"
+            [disabled]="guardando()"
+            (click)="comprobarMovimiento()"
+          >
+            Comprobar en historial
+          </button>
+        }
+        <fieldset [disabled]="operacionBloqueada()" class="operation-fields">
+          <div class="operacion-linea">
+            @if (tipo() === 'Entrada') {
+              <label class="field"
+                >Modelo y color<select
+                  id="productoOperacion"
+                  class="control"
+                  [ngModel]="modeloIngreso()?.base?.idProd ?? ''"
+                  (ngModelChange)="alElegirProducto($event)"
+                >
+                  <option value="">Selecciona un modelo</option>
+                  @for (m of modelosIngreso(); track m.base.idProd) {
+                    <option [value]="m.base.idProd">
+                      {{ m.base.nombre }} · {{ m.base.color || 'Sin color' }}
+                    </option>
+                  }
+                </select></label
+              >
+            } @else {
+              <label class="field"
+                >Producto y talla<select
+                  id="productoOperacion"
+                  class="control"
+                  [ngModel]="productoSel()"
+                  (ngModelChange)="alElegirProducto($event)"
+                >
+                  <option value="">Selecciona un producto</option>
+                  @for (p of productos(); track p.idProd) {
+                    <option [value]="p.idProd">{{ etiqueta(p) }} · {{ p.stock }} u.</option>
+                  }
+                </select></label
+              >
+            }
+            <label class="field"
+              >Tipo de acción<select
+                id="tipoOperacion"
+                class="control"
+                [ngModel]="tipo()"
+                (ngModelChange)="cambiarTipo($event)"
+                [disabled]="items().length > 0"
+              >
+                <option value="Entrada">Ingreso (abastecimiento)</option>
+                <option value="Salida">Salida (ajuste)</option>
+              </select></label
+            >
+            @if (tipo() === 'Entrada') {
+              <label class="field"
+                >Total del modelo<input
+                  id="totalIngreso"
+                  class="control"
+                  type="number"
+                  readonly
+                  [value]="totalIngreso()"
+              /></label>
+            } @else {
+              <label class="field"
+                >Cantidad<input
+                  id="cantidadOperacion"
+                  class="control"
+                  type="number"
+                  min="1"
+                  step="1"
+                  [(ngModel)]="cantidad"
+                  placeholder="Ej. 10"
+              /></label>
+            }
+            <label class="field"
+              >Motivo o nota de operación<input
+                id="motivoOperacion"
+                class="control"
+                [(ngModel)]="motivo"
+                maxlength="200"
+                placeholder="Ej. Lote o proveedor manual"
+            /></label>
+            <button
+              class="btn"
+              (click)="registrar()"
+              [disabled]="
+                operacionBloqueada() ||
+                (!items().length &&
+                  (!productoSel() || (tipo() === 'Entrada' && totalIngreso() <= 0)))
+              "
+            >
+              {{ guardando() ? 'Registrando…' : 'Registrar' }}
+            </button>
+          </div>
+          @if (tipo() === 'Entrada' && modeloIngreso()) {
+            <section class="ingreso-tallas" aria-labelledby="tituloIngresoTallas">
+              <h3 id="tituloIngresoTallas">Unidades que ingresan por talla</h3>
+              <p class="help">Escribe cuántas unidades de cada talla llegan en este lote.</p>
+              <div class="tallas-ingreso-grid">
+                @for (fila of tallasIngreso(); track fila.clave) {
+                  <label
+                    class="talla-ingreso"
+                    [class.con-unidades]="(cantidadesIngreso()[fila.clave] ?? 0) > 0"
+                  >
+                    <strong>{{
+                      fila.talla === 'Única' ? 'Talla única' : 'Talla ' + fila.talla
+                    }}</strong>
+                    <span class="muted">{{
+                      fila.producto ? 'Stock actual ' + fila.producto.stock : 'Nueva talla'
+                    }}</span>
+                    @if (fila.duplicada) {
+                      <span class="muted">{{ fila.producto?.codigo }}</span>
+                    }
+                    <span class="etiqueta-ingresan">Ingresan</span>
+                    <input
+                      class="control"
+                      type="number"
+                      min="0"
+                      step="1"
+                      max="2147483647"
+                      [attr.aria-label]="
+                        'Unidades que ingresan de talla ' +
+                        fila.talla +
+                        (fila.duplicada ? ' ' + fila.producto?.codigo : '')
+                      "
+                      [attr.data-talla]="fila.talla"
+                      [ngModel]="cantidadesIngreso()[fila.clave] ?? 0"
+                      (ngModelChange)="cantidadPorTalla(fila.clave, $event)"
+                    />
+                  </label>
+                }
+              </div>
+              @if (categoriaIngreso()?.tipoTalla === 'NUMERICA') {
+                <details class="otra-talla">
+                  <summary>Agregar otra talla</summary>
+                  <div class="actions">
+                    <input
+                      class="control talla-extra"
+                      aria-label="Otra talla del ingreso"
+                      [(ngModel)]="tallaExtra"
+                      maxlength="20"
+                      placeholder="Ej. 48 o 42.5"
+                    />
+                    <button
+                      class="btn secondary small"
+                      type="button"
+                      (click)="agregarTallaIngreso()"
+                    >
+                      Añadir talla
+                    </button>
+                  </div>
+                </details>
+              }
+              <div class="resumen-ingreso">
+                <strong aria-live="polite"
+                  >Total a ingresar de este modelo · {{ totalIngreso() }} unidades</strong
+                >
+                <button
+                  class="btn secondary small"
+                  type="button"
+                  (click)="agregar()"
+                  [disabled]="totalIngreso() <= 0"
+                >
+                  Añadir este modelo y continuar con otro
+                </button>
+              </div>
+              <p class="help">
+                Las tallas nuevas con unidades se incorporarán a este modelo al registrar el
+                ingreso.
+              </p>
+            </section>
+          }
+          @if (almacenes().length !== 1) {
+            <label class="field zona-corta"
+              >Almacén<select id="zonaOperacion" class="control" [(ngModel)]="idAlma">
+                <option value="">Selecciona una zona</option>
+                @for (a of almacenes(); track a.idAlma) {
+                  <option [value]="a.idAlma">Zona {{ a.letraZona }} · {{ a.descripcion }}</option>
+                }
+              </select></label
+            >
+          }
+          <details class="opciones-operacion">
+            <summary>Otros datos y operación con varios productos</summary>
+            <div class="toolbar">
+              <label class="field"
+                >Proveedor (opcional)<select class="control" [(ngModel)]="idProv">
+                  <option value="">Sin proveedor</option>
+                  @for (p of proveedores(); track p.idProv) {
+                    <option [value]="p.idProv">{{ p.razonSocial }}</option>
+                  }
+                </select></label
+              >
+              <label class="field"
+                >Precio unitario (opcional)<input
+                  class="control"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  [(ngModel)]="precio"
+              /></label>
+              @if (tipo() === 'Salida') {
+                <button class="btn secondary small" (click)="agregar()">Añadir otra línea</button>
+              }
+            </div>
+          </details>
+          @if (errorItem()) {
+            <p class="error-msg" role="alert">{{ errorItem() }}</p>
+          }
+          @if (items().length) {
+            <p class="total-operacion" role="status">
+              Total de la operación · <strong>{{ totalOperacion() }} unidades</strong>
+            </p>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Precio</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (i of items(); track i.idProd) {
+                    <tr>
+                      <td>{{ i.nombre }}</td>
+                      <td>{{ i.cantidad }}</td>
+                      <td>
+                        {{
+                          i.precio === null
+                            ? 'Sin precio'
+                            : (i.precio | currency: 'PEN' : 'S/ ' : '1.2-2')
+                        }}
+                      </td>
+                      <td>
+                        <button class="btn secondary small" (click)="quitar(i.idProd)">
+                          Quitar
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </fieldset>
+      </section>
+    }
+    @if (tab() === 'producto') {
+      <app-alta-modelo
+        [categorias]="categorias()"
+        [almacenes]="almacenes()"
+        (guardado)="modeloGuardado()"
+        (ocupacion)="guardandoModelo.set($event)"
+      />
+      <button
+        class="text-link"
+        type="button"
+        [disabled]="guardandoModelo() || !categorias().length"
+        (click)="abrirProducto()"
+      >
+        Registrar una variante sin stock inicial
+      </button>
+    }
+    @if (tab() === 'historial') {
+      <section class="panel">
+        <h2>Bitácora de Movimientos</h2>
+        <div class="toolbar">
+          <div class="field">
+            <label for="tipoHistorial">Tipo de operación</label
+            ><select id="tipoHistorial" class="control" [(ngModel)]="tipoHistorial">
+              <option value="">Todas las operaciones</option>
+              <option value="Entrada">Entradas</option>
+              <option value="Salida">Salidas</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="zonaHistorial">Almacén registrado</label
+            ><select id="zonaHistorial" class="control" [(ngModel)]="zonaHistorial">
+              <option value="">Todas las zonas</option>
+              @for (a of almacenes(); track a.idAlma) {
+                <option [value]="a.idAlma">Zona {{ a.letraZona }}</option>
+              }
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Fecha / Hora</th>
+                <th>Producto</th>
+                <th>Operación realizada</th>
+                <th>Almacén</th>
+                <th>Cantidad</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (f of filas(); track f.detalle.idMovDet) {
+                <tr>
+                  <td>{{ f.movimiento.fecha | date: 'dd/MM/yyyy HH:mm' }}</td>
+                  <td>
+                    {{ f.producto?.nombre || f.detalle.idProduc }}<br /><span class="muted"
+                      >Talla {{ f.producto?.talla || 'Única' }}</span
+                    >
+                  </td>
+                  <td>
+                    <span
+                      class="badge"
+                      [class.ok]="f.movimiento.tipo === 'Entrada'"
+                      [class.low]="f.movimiento.tipo === 'Salida'"
+                      >{{ f.movimiento.tipo }}</span><br />{{ f.movimiento.motivo }}
+                  </td>
+                  <td>{{ nombreAlmacen(f.movimiento.idAlma) }}</td>
+                  <td>{{ f.movimiento.tipo === 'Entrada' ? '+' : '−' }}{{ f.detalle.cantidad }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5" class="empty">No hay movimientos para estos filtros.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+    @if (tab() === 'zonas') {
+      <section class="panel">
+        <h2>{{ zonaEditando() ? 'Editar zona de almacén' : 'Registrar zona de almacén' }}</h2>
+        @if (errorZona()) {
+          <div class="notice error" role="alert">{{ errorZona() }}</div>
+        }
+        <form #zonaForm="ngForm" (ngSubmit)="guardarZona(zonaForm)">
+          <div class="toolbar">
+            <div class="field">
+              <label for="letraZona">Letra de zona *</label
+              ><input
+                id="letraZona"
+                class="control"
+                name="letraZona"
+                [(ngModel)]="letraZona"
+                required
+                pattern="[A-Za-z]"
+                maxlength="1"
+                placeholder="Ej. A"
+              />
+            </div>
+            <div class="field wide">
+              <label for="descripcionZona">Descripción</label
+              ><input
+                id="descripcionZona"
+                class="control"
+                name="descripcionZona"
+                [(ngModel)]="descripcionZona"
+                maxlength="100"
+              />
+            </div>
+            <button class="btn" [disabled]="guardandoZona()">Guardar zona</button>
+            @if (zonaEditando()) {
+              <button
+                type="button"
+                class="btn secondary"
+                (click)="cancelarZona(zonaForm)"
+                [disabled]="guardandoZona()"
+              >
+                Cancelar
+              </button>
+            }
+          </div>
+        </form>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Zona</th>
+                <th>Descripción</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (a of almacenes(); track a.idAlma) {
+                <tr>
+                  <td>{{ a.letraZona }}</td>
+                  <td>{{ a.descripcion || '—' }}</td>
+                  <td>
+                    <div class="actions">
+                      <button
+                        class="btn secondary small"
+                        (click)="editarZona(a)"
+                        [disabled]="guardandoZona()"
+                      >
+                        Editar</button
+                      ><button
+                        class="btn danger small"
+                        (click)="eliminarZona(a)"
+                        [disabled]="guardandoZona()"
+                      >
+                        Eliminar
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="3" class="empty">No hay zonas registradas.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  }
+</section>
+@if (formularioAbierto()) {
+  <app-producto-form
+    [producto]="productoEditando()"
+    [categorias]="categorias()"
+    (cancelado)="formularioAbierto.set(false)"
+    (guardado)="productoGuardado()"
+  />
+}

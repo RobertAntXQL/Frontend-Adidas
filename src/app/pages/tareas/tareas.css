@@ -1,0 +1,167 @@
+.stats {
+  gap: 12px;
+}
+.stat {
+  padding: 14px;
+}
+.stat span {
+  font-size: 0.7rem;
+  font-weight: 650;
+  color: #565b61;
+}
+.stat strong {
+  font-size: 1.45rem;
+}
+.stat.yellow strong {
+  font-size: 1.15rem;
+}
+.two-columns {
+  gap: clamp(12px, 1.5vw, 22px);
+}
+.section-heading {
+  font-size: 0.82rem;
+  letter-spacing: 0.015em;
+  margin-bottom: 10px;
+}
+.stock-alert,
+.transfer,
+.movement,
+.checklist,
+.compact {
+  border: 1px solid #e0e3e7;
+  background: #fff;
+  border-radius: 6px;
+  padding: 12px 14px;
+  box-shadow: 0 2px 5px #00000006;
+}
+.stock-alert,
+.transfer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-left: 3px solid #f53547;
+  margin-bottom: 8px;
+}
+.stock-alert h3,
+.transfer h3 {
+  font-size: 0.86rem;
+  margin: 2px 0;
+}
+.stock-alert p,
+.transfer p,
+.movement span,
+.task p,
+.compact {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #4f5963;
+}
+.low-title {
+  color: #a5202c;
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+.section-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 20px;
+  margin-bottom: 8px;
+}
+.section-bar h2 {
+  margin: 0;
+}
+.transfer {
+  border-left-color: #e8a600;
+  background: #fffdf6;
+}
+.transfer small {
+  color: #885900;
+  font-size: 0.68rem;
+}
+.guia {
+  background: #916700;
+  border-color: #916700;
+}
+.compact {
+  margin-bottom: 12px;
+}
+.btn.small {
+  font-size: 0.75rem;
+  min-height: 30px;
+  padding: 5px 10px;
+}
+.task {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+}
+.task:has(details[open]) {
+  display: block;
+}
+.task label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.83rem;
+}
+.task input {
+  width: 15px;
+  height: 15px;
+  accent-color: #151719;
+}
+.hecha {
+  text-decoration: line-through;
+  color: #57626b;
+}
+.task details {
+  font-size: 0.74rem;
+  color: #54606b;
+}
+.task details[open] {
+  margin: 6px 0 12px 22px;
+}
+.task summary {
+  cursor: pointer;
+}
+.task-state {
+  width: auto;
+  min-height: 32px;
+  font-size: 0.76rem;
+}
+.state-filter,
+.simple {
+  font-size: 0.73rem;
+  color: #54606b;
+}
+.state-filter {
+  display: block;
+  margin-top: 9px;
+}
+.state-filter select {
+  border: 1px solid #e0e3e7;
+  border-radius: 4px;
+  background-color: #fff;
+  min-height: 28px;
+}
+.simple {
+  border: 0;
+  background: none;
+  text-decoration: underline;
+}
+.movement {
+  display: grid;
+  gap: 4px;
+  border-left: 3px solid #2983d6;
+  margin-bottom: 8px;
+}
+.movement strong {
+  font-size: 0.83rem;
+}
+.checklist {
+  margin-bottom: 16px;
+}

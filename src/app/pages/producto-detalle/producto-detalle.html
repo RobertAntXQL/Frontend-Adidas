@@ -1,0 +1,69 @@
+<div class="detail-toolbar">
+  <a class="btn secondary" routerLink="/productos">Volver al Catálogo</a>
+  @if (puedeVender() && carrito.unidades()) {
+    <a class="text-link" routerLink="/ventas">Ver compra ({{ carrito.unidades() }})</a>
+  }
+</div>
+<article class="panel detail-grid">
+  <div class="model">
+    <img class="detail-image" [fotoProducto]="foto()" [alt]="elegido().nombre" />
+    <h1>{{ elegido().nombre }}</h1>
+    <strong class="price">
+      @if (elegido().precioVenta !== null) {
+        {{ elegido().precioVenta | currency: 'PEN' : 'S/ ' : '1.2-2' }}
+      } @else {
+        Precio por registrar
+      }
+    </strong>
+  </div>
+  <div class="selection">
+    <h2>Selecciona la talla del cliente</h2>
+    <p class="help">Elige una opción disponible para agregarla a la compra.</p>
+    <div class="sizes" role="group" aria-label="Tallas disponibles">
+      @for (c of casillas(); track c.clave) {
+        <button
+          class="size"
+          type="button"
+          [class.selected]="!!c.producto && seleccion()?.idProd === c.producto?.idProd"
+          [attr.aria-pressed]="!!c.producto && seleccion()?.idProd === c.producto?.idProd"
+          [disabled]="!c.producto || c.producto.stock === 0"
+          (click)="seleccion.set(c.producto); error.set('')"
+        >
+          <strong>{{ c.talla }}</strong><span>{{
+            c.producto?.stock ? c.producto?.stock + ' disp.' : '0'
+          }}</span>
+          @if (c.duplicada) {
+            <small>{{ c.producto?.codigo }}</small>
+          }
+        </button>
+      }
+    </div>
+    <p class="stock-total">Total disponible en este modelo: {{ total() }} unidades.</p>
+    @if (error()) {
+      <p class="error-msg" role="alert">{{ error() }}</p>
+    }
+    @if (puedeVender()) {
+      <button
+        class="btn success full add-to-cart"
+        (click)="agregar()"
+        [disabled]="
+          !seleccion() ||
+          elegido().precioVenta === null ||
+          carrito.disponibles(elegido()) < 1 ||
+          carrito.enviando()
+        "
+      >
+        Agregar a la compra
+      </button>
+      @if (seleccion() && carrito.disponibles(elegido()) === 0) {
+        <p class="help">Todas las unidades disponibles de esta talla ya están en tu compra.</p>
+      }
+    }
+    <button type="button" class="similar-link" (click)="recomendando.set(true)">
+      Ver productos similares
+    </button>
+  </div>
+</article>
+@if (recomendando()) {
+  <app-producto-similares [producto]="elegido()" (cerrar)="recomendando.set(false)" />
+}

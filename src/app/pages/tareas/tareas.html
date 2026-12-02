@@ -1,0 +1,305 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Centro de Control Operativo y Tareas</h1>
+      <p>Existencias, rutinas de tienda y asignaciones del supervisor.</p>
+    </div>
+    <div class="actions">
+      <button class="btn secondary" (click)="cargar()" [disabled]="cargando()">Actualizar</button>
+      @if (admin()) {
+        <button class="btn" (click)="abrir()">Asignar tarea</button>
+      }
+    </div>
+  </header>
+  @if (error()) {
+    <div class="notice error" role="alert">{{ error() }}</div>
+  }
+  @if (mensaje()) {
+    <div class="notice ok" role="status">{{ mensaje() }}</div>
+  }
+  @if (errorUsuarios()) {
+    <div class="notice warning">{{ errorUsuarios() }}</div>
+  }
+  @if (cargando()) {
+    <p class="panel empty" role="status">Cargando centro operativo…</p>
+  } @else if (!error() || tareas().length || productos().length) {
+    <div class="stats">
+      <article class="stat red">
+        <span>🚨 ALERTAS CRÍTICAS</span><strong>{{ bajos().length }}</strong>
+      </article>
+      <article class="stat green">
+        <span>👟 VARIANTES ÓPTIMAS</span><strong>{{ optimos() }}</strong>
+      </article>
+      <article class="stat yellow">
+        <span>⚡ RUTINA DIARIA</span><strong>{{ pendientes() }} pendientes</strong>
+      </article>
+      <article class="stat">
+        <span>{{ puedeAlmacen() ? '📦 OPERACIONES HOY' : 'TAREAS COMPLETADAS' }}</span
+        ><strong>{{ puedeAlmacen() ? operacionesHoy() : rutina().length - pendientes() }}</strong>
+      </article>
+    </div>
+    <div class="two-columns">
+      <section>
+        <h2 class="section-heading">🚨 REPOSICIONES DE STOCK INMEDIATAS</h2>
+        @for (p of bajos(); track p.idProd) {
+          <article class="stock-alert">
+            <div>
+              <small class="low-title">{{ p.stock === 0 ? 'AGOTADO' : '⚠ STOCK BAJO' }}</small>
+              <h3>{{ p.nombre }} (Talla: {{ p.talla || 'Única' }})</h3>
+              <p>Quedan {{ p.stock }} unidades. Mínimo: {{ p.stockMinimo }}.</p>
+            </div>
+            @if (puedeAlmacen()) {
+              <a class="btn small" routerLink="/almacen" [queryParams]="{ producto: p.idProd }"
+                >Surtir</a
+              >
+            }
+          </article>
+        } @empty {
+          <p class="panel compact">El inventario está por encima del mínimo.</p>
+        }
+        <div class="section-bar">
+          <h2 class="section-heading">🚚 SOLICITUDES DE TRASLADO (INTER-SEDES)</h2>
+          @if (admin()) {
+            <button class="simple" (click)="abrir(null, true)">Nueva solicitud</button>
+          }
+        </div>
+        @for (t of traslados(); track t.idTarea) {
+          <article class="transfer">
+            <div>
+              <small>{{ t.estado }}</small>
+              <h3>{{ t.titulo.slice(10) }}</h3>
+              <p>{{ t.descripcion }}</p>
+            </div>
+            <button class="btn small guia" (click)="guiaId.set(t.idTarea)">Ver guía</button>
+          </article>
+        } @empty {
+          <p class="panel compact">Sin solicitudes de traslado asignadas.</p>
+        }
+        @if (puedeAlmacen()) {
+          <a class="text-link" routerLink="/predicciones">Ver predicción de demanda</a>
+        }
+      </section>
+      <section>
+        <h2 class="section-heading">📋 CHECKLIST DE OPERACIONES DIARIAS</h2>
+        <div class="panel checklist">
+          @for (t of visibles(); track t.idTarea) {
+            <article class="task">
+              <label
+                ><input
+                  type="checkbox"
+                  [checked]="t.estado === 'Completada'"
+                  [disabled]="!!procesando()"
+                  (change)="cambiarEstado(t, $event)"
+                />
+                <span [class.hecha]="t.estado === 'Completada'">{{ t.titulo }}</span></label
+              >
+              <details>
+                <summary>Detalles</summary>
+                @if (t.descripcion) {
+                  <p>{{ t.descripcion }}</p>
+                }
+                <p>{{ nombreUsuario(t.idUsuario) }} · {{ t.fecha | date: 'dd/MM/yyyy' }}</p>
+                <div class="actions">
+                  <select
+                    class="control task-state"
+                    [value]="t.estado"
+                    (change)="cambiarEstado(t, $event)"
+                    [disabled]="!!procesando()"
+                    [attr.aria-label]="'Estado de ' + t.titulo"
+                  >
+                    <option>Pendiente</option>
+                    <option>En progreso</option>
+                    <option>Completada</option>
+                  </select>
+                  @if (admin()) {
+                    <button class="btn secondary small" (click)="abrir(t)">Editar</button
+                    ><button
+                      class="btn danger small"
+                      (click)="eliminar(t)"
+                      [disabled]="!!procesando()"
+                    >
+                      Eliminar
+                    </button>
+                  }
+                </div>
+              </details>
+            </article>
+          } @empty {
+            <p class="help">Sin tareas para este estado.</p>
+          }
+          <label class="state-filter"
+            >Mostrar
+            <select [(ngModel)]="filtro" aria-label="Filtrar tareas por estado">
+              <option value="">Todas</option>
+              <option>Pendiente</option>
+              <option>En progreso</option>
+              <option>Completada</option>
+            </select></label
+          >
+        </div>
+        @if (puedeAlmacen()) {
+          <h2 class="section-heading">🔎 AUDITORÍA DE MOVIMIENTOS RECIENTES</h2>
+          @for (m of movimientos().slice(0, 5); track m.movimiento.idMovi) {
+            <article class="movement">
+              <strong>{{ m.movimiento.tipo | uppercase }} · {{ m.movimiento.motivo }}</strong
+              ><span>Fecha de ejecución: {{ m.movimiento.fecha | date: 'dd/MM/yyyy HH:mm' }}</span>
+            </article>
+          } @empty {
+            <p class="panel compact">Sin movimientos registrados.</p>
+          }
+        }
+      </section>
+    </div>
+  }
+</section>
+@if (guia(); as t) {
+  <dialog appModal class="app-dialog" (cerrado)="guiaId.set('')" aria-labelledby="tituloGuia">
+    <div class="dialog-header">
+      <h2 id="tituloGuia">Guía de traslado</h2>
+      <button aria-label="Cerrar guía" class="close-btn" (click)="guiaId.set('')">×</button>
+    </div>
+    <h3>{{ t.titulo.slice(10) }}</h3>
+    <p>{{ t.descripcion }}</p>
+    <p>{{ t.fecha | date: 'dd/MM/yyyy' }} · {{ nombreUsuario(t.idUsuario) }}</p>
+    <p>Estado: {{ t.estado }}</p>
+    @if (t.estado !== 'Completada') {
+      <button
+        class="btn"
+        [disabled]="!!procesando()"
+        (click)="actualizarEstado(t, t.estado === 'Pendiente' ? 'En progreso' : 'Completada')"
+      >
+        {{ t.estado === 'Pendiente' ? 'Marcar en tránsito' : 'Confirmar recepción' }}
+      </button>
+    }
+  </dialog>
+}
+
+@if (formularioAbierto()) {
+  <dialog
+    appModal
+    class="app-dialog"
+    (cerrado)="!guardando() && formularioAbierto.set(false)"
+    aria-labelledby="tituloTarea"
+  >
+    <div class="dialog-header">
+      <h2 id="tituloTarea">
+        {{
+          modoTraslado()
+            ? 'Solicitar traslado entre sedes'
+            : editando()
+              ? 'Editar tarea'
+              : 'Asignar tarea'
+        }}
+      </h2>
+      <button
+        class="close-btn"
+        (click)="formularioAbierto.set(false)"
+        [disabled]="guardando()"
+        aria-label="Cerrar formulario de tarea"
+      >
+        ×
+      </button>
+    </div>
+    @if (errorForm()) {
+      <div class="notice error" role="alert">{{ errorForm() }}</div>
+    }
+    <form #formTarea="ngForm" (ngSubmit)="guardar(formTarea)">
+      <div class="form-grid">
+        @if (modoTraslado()) {
+          <label class="field"
+            >Sede de origen<input
+              class="control"
+              name="origen"
+              [(ngModel)]="origen"
+              required
+              maxlength="48"
+          /></label>
+          <label class="field"
+            >Sede de destino<input
+              class="control"
+              name="destino"
+              [(ngModel)]="destino"
+              required
+              maxlength="48"
+          /></label>
+          <label class="field"
+            >Producto y talla<select
+              class="control"
+              name="productoGuia"
+              [(ngModel)]="productoGuia"
+              required
+            >
+              <option value="">Selecciona un producto</option>
+              @for (p of productos(); track p.idProd) {
+                <option [value]="p.idProd">
+                  {{ p.nombre }} · {{ p.talla || 'Única' }} · {{ p.codigo }}
+                </option>
+              }
+            </select></label
+          >
+          <label class="field"
+            >Cantidad<input
+              class="control"
+              name="cantidadGuia"
+              type="number"
+              [(ngModel)]="cantidadGuia"
+              min="1"
+              max="2147483647"
+              step="1"
+              required
+          /></label>
+        } @else {
+          <div class="field span-all">
+            <label for="tituloAsignacion">Título *</label
+            ><input
+              id="tituloAsignacion"
+              class="control"
+              name="titulo"
+              [(ngModel)]="datos.titulo"
+              required
+              maxlength="120"
+              autofocus
+            />
+          </div>
+          <div class="field span-all">
+            <label for="descripcionTarea">Descripción</label
+            ><textarea
+              id="descripcionTarea"
+              class="control"
+              name="descripcion"
+              [(ngModel)]="datos.descripcion"
+              maxlength="400"
+            ></textarea>
+          </div>
+        }
+        <div class="field span-all">
+          <label for="usuarioTarea">Trabajador asignado *</label
+          ><select
+            id="usuarioTarea"
+            class="control"
+            name="idUsuario"
+            [(ngModel)]="datos.idUsuario"
+            required
+          >
+            <option value="">Selecciona un usuario</option>
+            @for (u of usuarios(); track u.idUsu) {
+              <option [value]="u.idUsu">{{ u.nombre }} {{ u.apellido }} · {{ u.rol }}</option>
+            }
+          </select>
+        </div>
+      </div>
+      <div class="actions end">
+        <button
+          class="btn secondary"
+          type="button"
+          (click)="formularioAbierto.set(false)"
+          [disabled]="guardando()"
+        >
+          Cancelar</button
+        ><button class="btn" [disabled]="guardando() || !usuarios().length">
+          {{ guardando() ? 'Guardando…' : modoTraslado() ? 'Guardar solicitud' : 'Guardar tarea' }}
+        </button>
+      </div>
+    </form>
+  </dialog>
+}

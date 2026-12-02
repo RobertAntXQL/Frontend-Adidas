@@ -1,0 +1,62 @@
+<main class="login-container">
+  <section class="login-card" aria-labelledby="bienvenida">
+    <header>
+      <h1 id="bienvenida">Bienvenido<br />al sistema</h1>
+      <img class="login-logo" src="adidas-marca.png" alt="Adidas" width="48" height="45" />
+    </header>
+    @if (sesionTerminada()) {
+      <div class="notice" role="status">Tu sesión terminó. Ingresa nuevamente.</div>
+    }
+    @if (errorMessage()) {
+      <div class="notice error" role="alert">{{ errorMessage() }}</div>
+    }
+    <form (ngSubmit)="login()">
+      <div class="field">
+        <label for="username">Usuario</label
+        ><input
+          id="username"
+          class="control"
+          type="text"
+          name="username"
+          [(ngModel)]="username"
+          autocomplete="username"
+          required
+          maxlength="50"
+          placeholder="Nombre de usuario"
+          [disabled]="isLoading()"
+        />
+      </div>
+      <div class="field">
+        <label for="password">PassWord</label>
+        <div class="password-field">
+          <input
+            id="password"
+            class="control"
+            [type]="mostrarPassword() ? 'text' : 'password'"
+            name="password"
+            [(ngModel)]="password"
+            autocomplete="current-password"
+            required
+            maxlength="72"
+            placeholder="PassWord"
+            [disabled]="isLoading()"
+          />
+          @if (password()) {
+            <button
+              type="button"
+              (click)="mostrarPassword.set(!mostrarPassword())"
+              [attr.aria-label]="mostrarPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            >
+              {{ mostrarPassword() ? 'Ocultar' : 'Mostrar' }}
+            </button>
+          }
+        </div>
+      </div>
+      <div class="login-submit">
+        <button type="submit" class="btn full" [disabled]="isLoading()">
+          {{ isLoading() ? 'Ingresando…' : 'Ingresar' }}
+        </button>
+      </div>
+    </form>
+  </section>
+</main>

@@ -1,0 +1,222 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Predicción de demanda y reposición</h1>
+      <p>Estima las unidades a vender por modelo y talla con Random Forest.</p>
+    </div>
+    <a class="btn secondary" routerLink="/pedidos">Ver pedidos a proveedor</a>
+  </header>
+  @if (error()) {
+    <div class="notice error" role="alert">{{ error() }}</div>
+  }
+  <section class="panel">
+    <h2>Planificar la reposición</h2>
+    <div class="toolbar">
+      <div class="field">
+        <label for="horizonte">Horizonte de predicción</label
+        ><select id="horizonte" class="control" [(ngModel)]="horizonte" [disabled]="generando()">
+          <option value="SEMANAL">Próxima semana</option>
+          <option value="MENSUAL">Próximas 4 semanas (aprox. mensual)</option>
+        </select>
+      </div>
+      <button class="btn" (click)="generar()" [disabled]="generando()">
+        {{ generando() ? 'Calculando demanda…' : 'Generar predicción' }}
+      </button>
+    </div>
+    <p class="help">
+      El cálculo usa el historial registrado. Se recomienda contar con seis meses o más de ventas.
+    </p>
+    @if (generando()) {
+      <p class="notice" role="status">
+        El modelo está entrenando y evaluando el historial. Espera a que termine el cálculo.
+      </p>
+    }
+  </section>
+  @if (resultado(); as r) {
+    <div class="result-heading">
+      <h2>{{ r.periodoObjetivo }}</h2>
+      <span class="badge"
+        >{{ r.horizonte === 'MENSUAL' ? '4 semanas' : 'Semanal' }} · {{ r.algoritmo }}</span
+      >
+    </div>
+    <div class="stats">
+      <article class="stat">
+        <span>UNIDADES ESTIMADAS</span><strong>{{ totalDemanda() }}</strong>
+      </article>
+      <article class="stat red">
+        <span>PRODUCTOS CON DÉFICIT</span><strong>{{ conDeficit().length }}</strong>
+      </article>
+      <article class="stat yellow">
+        <span>UNIDADES FALTANTES ESTIMADAS</span><strong>{{ totalDeficit() }}</strong>
+      </article>
+      <article class="stat green">
+        <span>ERROR PROMEDIO (MAE)</span><strong>{{ r.metricas.mae | number: '1.0-2' }}</strong>
+      </article>
+    </div>
+    <section class="panel">
+      <h2>Demanda estimada por producto</h2>
+      <p class="help">
+        El stock corresponde al momento del cálculo. La necesidad de reposición puede cambiar con
+        nuevas ventas o entradas.
+      </p>
+      @if (conDeficit().length) {
+        <div class="notice warning">
+          La demanda estimada supera el stock de {{ conDeficit().length }} productos. Puedes
+          preparar un pedido y revisar las cantidades antes de registrarlo.
+        </div>
+      } @else {
+        <div class="notice ok">
+          El stock registrado al calcular cubre la demanda estimada de los productos evaluados.
+        </div>
+      }
+      <div class="toolbar">
+        <div class="field wide">
+          <label for="buscarPrediccion">Buscar modelo o talla</label
+          ><input
+            id="buscarPrediccion"
+            class="control"
+            type="search"
+            [(ngModel)]="busqueda"
+            placeholder="Modelo, código o talla"
+          />
+        </div>
+        <label class="deficit-filter"
+          ><input type="checkbox" [(ngModel)]="soloDeficit" /> Solo con déficit</label
+        >
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Código / Producto</th>
+              <th>Talla</th>
+              <th>Stock al calcular</th>
+              <th>Demanda estimada</th>
+              <th>Déficit estimado</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of visibles(); track p.idProd) {
+              <tr>
+                <td>
+                  <strong>{{ p.codigo }}</strong
+                  ><br />{{ p.nombre }}
+                </td>
+                <td>{{ p.talla || 'Única' }}</td>
+                <td>{{ p.stockActual }}</td>
+                <td>{{ p.cantidadEstimada }}</td>
+                <td>
+                  <span
+                    class="badge"
+                    [class.low]="p.deficitEstimado > 0"
+                    [class.ok]="p.deficitEstimado === 0"
+                    >{{ p.deficitEstimado > 0 ? p.deficitEstimado : 'Sin déficit' }}</span
+                  >
+                </td>
+                <td>
+                  @if (p.deficitEstimado > 0) {
+                    <a
+                      class="btn small"
+                      routerLink="/pedidos"
+                      [queryParams]="{
+                        producto: p.idProd,
+                        cantidad: p.deficitEstimado,
+                        origen: 'prediccion',
+                      }"
+                      >Preparar reposición</a
+                    >
+                  } @else {
+                    <span class="muted">Cubierto</span>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="empty">No hay productos para estos filtros.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <details class="panel evaluation">
+      <summary>Evaluación del modelo</summary>
+      <div class="evaluation-grid">
+        <p>
+          Semanas de entrenamiento<br /><strong>{{ r.metricas.semanasEntrenamiento }}</strong>
+        </p>
+        <p>
+          Semanas de prueba<br /><strong>{{ r.metricas.semanasPrueba }}</strong>
+        </p>
+        <p>
+          MAE (unidades)<br /><strong>{{ r.metricas.mae | number: '1.0-2' }}</strong>
+        </p>
+        <p>
+          RMSE (unidades)<br /><strong>{{ r.metricas.rmse | number: '1.0-2' }}</strong>
+        </p>
+      </div>
+      <p class="help">
+        El modelo se evalúa con las últimas semanas. MAE representa el error absoluto promedio y
+        RMSE da más peso a los errores grandes. Son errores en unidades; no son porcentajes de
+        precisión ni garantizan ventas futuras.
+      </p>
+    </details>
+  }
+  <section class="panel">
+    <div class="page-header">
+      <div>
+        <h2>Historial de predicciones guardadas</h2>
+        <p class="help">
+          Últimos 20 registros de productos, que pueden pertenecer a distintos cálculos.
+        </p>
+      </div>
+      <button class="btn secondary" (click)="cargarHistorial()" [disabled]="cargandoHistorial()">
+        Actualizar historial
+      </button>
+    </div>
+    @if (errorProductos()) {
+      <p class="notice warning">{{ errorProductos() }}</p>
+    }
+    @if (errorHistorial()) {
+      <div class="notice error" role="alert">{{ errorHistorial() }}</div>
+    } @else if (cargandoHistorial()) {
+      <p class="empty" role="status">Cargando historial…</p>
+    } @else {
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Producto / Talla</th>
+              <th>Horizonte</th>
+              <th>Período</th>
+              <th>Demanda</th>
+              <th>Stock</th>
+              <th>Déficit</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (h of historial(); track h.idPrediccion) {
+              <tr>
+                <td>{{ h.fechaGeneracion | date: 'dd/MM/yyyy HH:mm' }}</td>
+                <td>{{ nombreProducto(h.idProd) }}</td>
+                <td>{{ h.horizonte === 'MENSUAL' ? '4 semanas' : 'Semanal' }}</td>
+                <td>{{ h.periodoObjetivo }}</td>
+                <td>{{ h.cantidadEstimada }}</td>
+                <td>{{ h.stockActual }}</td>
+                <td>{{ h.deficitEstimado }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="empty">
+                  Aún no hay predicciones guardadas. Genera el primer cálculo.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</section>

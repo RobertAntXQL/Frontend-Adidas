@@ -1,0 +1,25 @@
+.search-provider {
+  width: min(250px, 100%);
+}
+.two-columns > .panel {
+  min-width: 0;
+}
+.page-header h2 {
+  margin: 0;
+}
+
+.page > .page-header {
+  margin-bottom: 0.4rem;
+}
+.two-columns {
+  gap: 12px;
+}
+.two-columns .panel {
+  border-radius: 7px;
+}
+.two-columns .control {
+  min-height: 42px;
+}
+.two-columns {
+  margin-bottom: 0.25rem;
+}

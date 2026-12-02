@@ -1,0 +1,84 @@
+.profile-page {
+  max-width: calc(clamp(420px, 45vw, 680px) + 3rem);
+  padding-top: clamp(24px, 3.5vw, 54px);
+}
+.profile-card {
+  padding: clamp(20px, 2vw, 32px);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px #161a2007;
+}
+.identity {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  border-bottom: 1px solid #e9ecef;
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+}
+.identity h2 {
+  margin: 0 0 3px;
+  font-size: 1.16rem;
+}
+.rol {
+  text-transform: uppercase;
+  color: #4a59aa;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+}
+.avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border: 1px solid #e6e8ea;
+  background: #f8f9fa;
+  border-radius: 50%;
+}
+.avatar i {
+  width: 18px;
+  height: 18px;
+  background: #4c3577;
+  border-radius: 50%;
+  transform: translateY(-6px);
+}
+.avatar:after {
+  content: '';
+  position: absolute;
+  top: 33px;
+  width: 29px;
+  height: 14px;
+  background: #4c3577;
+  border-radius: 20px 20px 2px 2px;
+}
+.profile-data {
+  display: grid;
+  gap: 14px;
+}
+.profile-data label {
+  text-transform: uppercase;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #627180;
+  letter-spacing: 0.035em;
+}
+.profile-data input {
+  font-size: 0.86rem;
+  letter-spacing: normal;
+  color: #1b2531;
+  background: #f8f9fa;
+  font-weight: 500;
+  text-transform: none;
+}
+.profile-options {
+  margin-top: 12px;
+  font-size: 0.82rem;
+}
+.profile-options summary {
+  cursor: pointer;
+  color: #445369;
+}
+.profile-options form {
+  margin-top: 14px;
+}
